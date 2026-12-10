@@ -48,13 +48,25 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/devops-lab2:latest
 
+  
   deploy:
     needs: build-and-push
     runs-on: self-hosted
 
     steps:
       - name: Pull and run the latest image
+        shell: powershell
         run: |
           docker pull ${{ secrets.DOCKERHUB_USERNAME }}/devops-lab2:latest
-          docker rm -f lab2 || true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $existing = docker ps -a --format "{{.Names}}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          if ($existing -contains "lab2") {
+            docker rm -f lab2
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
           docker run -d --name lab2 -p 5000:5000 ${{ secrets.DOCKERHUB_USERNAME }}/devops-lab2:latest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
