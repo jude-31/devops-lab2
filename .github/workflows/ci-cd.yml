@@ -47,3 +47,14 @@ jobs:
           context: .
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/devops-lab2:latest
+
+  deploy:
+    needs: build-and-push
+    runs-on: self-hosted
+
+    steps:
+      - name: Pull and run the latest image
+        run: |
+          docker pull ${{ secrets.DOCKERHUB_USERNAME }}/devops-lab2:latest
+          docker rm -f lab2 || true
+          docker run -d --name lab2 -p 5000:5000 ${{ secrets.DOCKERHUB_USERNAME }}/devops-lab2:latest
