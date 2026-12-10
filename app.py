@@ -9,7 +9,7 @@ def add(a, b):
 
 @app.route("/")
 def home():
-    return jsonify(message="Hello from Lab 2 CI/CD!")
+    return jsonify(message="Hello from automatic deployment!")
 
 
 @app.route("/health")
